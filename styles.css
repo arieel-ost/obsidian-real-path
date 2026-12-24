@@ -1,0 +1,55 @@
+.real-path-bar {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	align-items: baseline;
+	gap: var(--size-4-1) var(--size-4-3);
+	padding: var(--size-4-1) var(--size-4-4);
+	font-family: var(--font-monospace);
+	font-size: var(--font-ui-medium);
+}
+
+/* Looks like text, works like a button: keyboard and screen readers can reach it. */
+.real-path-bar .real-path-button {
+	height: auto;
+	padding: 0;
+	border-radius: var(--radius-s);
+	background: none;
+	box-shadow: none;
+	font: inherit;
+	color: var(--text-muted);
+	cursor: var(--cursor-link);
+}
+
+.real-path-bar .real-path-text {
+	min-width: 0;
+	white-space: normal;
+	overflow-wrap: anywhere;
+	text-align: start;
+	color: var(--text-normal);
+}
+
+.real-path-bar .real-path-button:hover {
+	color: var(--text-accent);
+}
+
+.real-path-bar .real-path-button:focus-visible {
+	box-shadow: 0 0 0 2px var(--background-modifier-border-focus);
+}
+
+.real-path-note {
+	color: var(--text-muted);
+}
+
+.status-bar-item .real-path-bar {
+	flex-wrap: nowrap;
+	padding: 0;
+	font-size: inherit;
+}
+
+.status-bar-item .real-path-text {
+	max-width: 40vw;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
