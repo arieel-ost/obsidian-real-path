@@ -57,6 +57,12 @@ npm run lint
 npm run build
 ```
 
+## Who makes it
+
+Real path is made by [Arielle Ostankova](https://www.linkedin.com/in/arielle-ostankova/), founder of [Artware Studio](https://artware.studio/en/), a web studio in Munich.
+
+We design and build websites, shops and portals for brands and companies. If you need one, [say hello](https://artware.studio/en/) :)
+
 ## License
 
 [MIT](LICENSE)
