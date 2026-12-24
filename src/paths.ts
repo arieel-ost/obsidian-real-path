@@ -8,7 +8,11 @@ export interface RealLocation {
 	linked: boolean;
 	/** True when nothing exists at `path`, for example after the target was deleted. */
 	missing: boolean;
+	/** Full path of the vault folder after following every link. */
+	vault: string;
 }
+
+export type PathFormat = 'home' | 'full' | 'vault' | 'folder';
 
 /** The operating system stops at a similar depth, so a loop of links ends here too. */
 const MAX_LINKS = 40;
@@ -17,8 +21,8 @@ const MAX_LINKS = 40;
 export function locate(basePath: string, vaultPath: string): RealLocation {
 	const { path, missing } = follow(nodePath.join(basePath, vaultPath));
 	// The vault folder itself can be behind a link. That does not make each file in it a link.
-	const plain = nodePath.join(follow(basePath).path, vaultPath);
-	return { path, linked: path !== plain, missing };
+	const vault = follow(basePath).path;
+	return { path, linked: path !== nodePath.join(vault, vaultPath), missing, vault };
 }
 
 /** Follows every link in `path`. When the end does not exist, returns where it should have been. */
@@ -44,6 +48,19 @@ function follow(path: string, depth = 0): { path: string; missing: boolean } {
 			rest = nodePath.join(nodePath.basename(existing), rest);
 			existing = parent;
 		}
+	}
+}
+
+export function formatPath(location: RealLocation, format: PathFormat, home: string): string {
+	switch (format) {
+		case 'full':
+			return location.path;
+		case 'vault':
+			return nodePath.relative(location.vault, location.path);
+		case 'folder':
+			return shorten(nodePath.dirname(location.path), home);
+		case 'home':
+			return shorten(location.path, home);
 	}
 }
 

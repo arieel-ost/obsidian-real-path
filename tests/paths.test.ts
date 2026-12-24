@@ -3,7 +3,7 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { after, before, test } from 'node:test';
-import { locate, shorten } from '../src/paths.ts';
+import { formatPath, locate, shorten } from '../src/paths.ts';
 
 let root: string;
 let vault: string;
@@ -33,6 +33,7 @@ test('a normal file is where the vault says it is', () => {
 		path: path.join(vault, 'folder', 'plain.md'),
 		linked: false,
 		missing: false,
+		vault,
 	});
 });
 
@@ -42,6 +43,7 @@ test('a linked file gives its target', () => {
 		path: path.join(outside, 'target.md'),
 		linked: true,
 		missing: false,
+		vault,
 	});
 });
 
@@ -57,6 +59,7 @@ test('a file inside a linked folder counts as linked', () => {
 		path: path.join(outside, 'project', 'deep', 'inside.md'),
 		linked: true,
 		missing: false,
+		vault,
 	});
 });
 
@@ -81,6 +84,7 @@ test('a broken link gives the place it points to', () => {
 		path: path.join(outside, 'gone.md'),
 		linked: true,
 		missing: true,
+		vault,
 	});
 });
 
@@ -95,6 +99,7 @@ test('a file inside a broken linked folder keeps the rest of its path', () => {
 		path: path.join(outside, 'gone-folder', 'a', 'b.md'),
 		linked: true,
 		missing: true,
+		vault,
 	});
 });
 
@@ -103,6 +108,7 @@ test('a deleted normal file is missing but not linked', () => {
 		path: path.join(vault, 'folder', 'deleted.md'),
 		linked: false,
 		missing: true,
+		vault,
 	});
 });
 
@@ -128,4 +134,14 @@ test('shorten writes the home folder as ~', () => {
 test('shorten leaves other folders alone', () => {
 	assert.equal(shorten('/home/adam/a.md', '/home/ada', '/'), '/home/adam/a.md');
 	assert.equal(shorten('/mnt/a.md', '/home/ada', '/'), '/mnt/a.md');
+});
+
+test('formatPath writes each format', () => {
+	link('../outside/project/deep/inside.md', 'format.md');
+	const location = locate(vault, 'format.md');
+	assert.equal(formatPath(location, 'full', root), path.join(outside, 'project', 'deep', 'inside.md'));
+	assert.equal(formatPath(location, 'home', root), path.join('~', 'outside', 'project', 'deep', 'inside.md'));
+	assert.equal(formatPath(location, 'folder', root), path.join('~', 'outside', 'project', 'deep'));
+	assert.equal(formatPath(location, 'vault', root), path.join('..', 'outside', 'project', 'deep', 'inside.md'));
+	assert.equal(formatPath(locate(vault, 'folder/plain.md'), 'vault', root), path.join('folder', 'plain.md'));
 });

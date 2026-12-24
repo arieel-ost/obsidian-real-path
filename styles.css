@@ -2,15 +2,41 @@
 	display: flex;
 	flex-wrap: wrap;
 	justify-content: center;
-	align-items: baseline;
+	align-items: center;
 	gap: var(--size-4-1) var(--size-4-3);
 	padding: var(--size-4-1) var(--size-4-4);
 	font-family: var(--font-monospace);
 	font-size: var(--font-ui-medium);
 }
 
-/* Looks like text, works like a button: keyboard and screen readers can reach it. */
-.real-path-bar .real-path-button {
+.real-path-text {
+	min-width: 0;
+	overflow-wrap: anywhere;
+	color: var(--text-normal);
+	cursor: var(--cursor-link);
+	user-select: text;
+}
+
+.real-path-text:hover {
+	color: var(--text-accent);
+}
+
+.real-path-note {
+	color: var(--text-error);
+}
+
+.real-path-buttons {
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-3);
+}
+
+.real-path-buttons:has(.clickable-icon) {
+	gap: var(--size-2-1);
+}
+
+/* Text buttons look like text, but keyboard and screen readers can reach them. */
+.real-path-button:not(.clickable-icon) {
 	height: auto;
 	padding: 0;
 	border-radius: var(--radius-s);
@@ -21,35 +47,55 @@
 	cursor: var(--cursor-link);
 }
 
-.real-path-bar .real-path-text {
-	min-width: 0;
-	white-space: normal;
-	overflow-wrap: anywhere;
-	text-align: start;
-	color: var(--text-normal);
+.real-path-button:not(.clickable-icon):hover {
+	color: var(--text-accent);
 }
 
-.real-path-bar .real-path-button:hover {
-	color: var(--text-accent);
+.real-path-button.clickable-icon {
+	--icon-size: var(--icon-s);
+	height: auto;
+	padding: var(--size-2-1) var(--size-2-2);
 }
 
 .real-path-bar .real-path-button:focus-visible {
 	box-shadow: 0 0 0 2px var(--background-modifier-border-focus);
 }
 
-.real-path-note {
-	color: var(--text-muted);
-}
-
+.view-header > .real-path-bar,
 .status-bar-item .real-path-bar {
 	flex-wrap: nowrap;
 	padding: 0;
-	font-size: inherit;
+	font-size: var(--font-ui-smaller);
+}
+
+.view-header > .real-path-bar {
+	flex: 0 1 auto;
+	min-width: 0;
+	max-width: 60%;
+	padding-inline: var(--size-4-2);
+}
+
+/* Cuts the start of a long path, so the file name stays visible. */
+.view-header .real-path-text,
+.status-bar-item .real-path-text {
+	overflow: hidden;
+	direction: rtl;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
 .status-bar-item .real-path-text {
 	max-width: 40vw;
-	overflow: hidden;
-	text-overflow: ellipsis;
+}
+
+.view-header .real-path-note,
+.view-header .real-path-buttons,
+.status-bar-item .real-path-note,
+.status-bar-item .real-path-buttons {
+	flex: none;
 	white-space: nowrap;
+}
+
+.status-bar-item .real-path-button.clickable-icon {
+	padding-block: 0;
 }

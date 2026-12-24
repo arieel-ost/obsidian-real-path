@@ -1,9 +1,9 @@
 import { homedir } from 'os';
 import { shell } from 'electron';
-import { debounce, FileSystemAdapter, FileView, Notice, Platform, Plugin } from 'obsidian';
+import { FileSystemAdapter, FileView, Notice, Platform, Plugin } from 'obsidian';
 import type { TFile } from 'obsidian';
 import { PathBar } from './bar';
-import { locate, shorten } from './paths';
+import { formatPath, locate } from './paths';
 import type { RealLocation } from './paths';
 import { DEFAULT_SETTINGS, RealPathSettingTab } from './settings';
 import type { RealPathSettings } from './settings';
@@ -37,16 +37,12 @@ export default class RealPathPlugin extends Plugin {
 		});
 
 		const update = () => this.update();
-		// Renaming a folder sends one event per file in it.
-		const updateSoon = debounce(update, 50);
-		this.register(() => updateSoon.cancel());
-
 		const { vault, workspace } = this.app;
 		workspace.onLayoutReady(() => {
 			this.registerEvent(workspace.on('file-open', update));
 			this.registerEvent(workspace.on('layout-change', update));
 			this.registerEvent(workspace.on('active-leaf-change', update));
-			this.registerEvent(vault.on('rename', () => updateSoon()));
+			this.registerEvent(vault.on('rename', update));
 			this.update();
 		});
 	}
@@ -57,18 +53,24 @@ export default class RealPathPlugin extends Plugin {
 
 	async onExternalSettingsChange(): Promise<void> {
 		await this.loadSettings();
-		this.update();
+		this.rebuild();
 	}
 
 	async changeSettings(change: Partial<RealPathSettings>): Promise<void> {
 		this.settings = { ...this.settings, ...change };
-		this.update();
+		this.rebuild();
 		await this.saveData(this.settings);
 	}
 
 	private async loadSettings(): Promise<void> {
 		const saved = (await this.loadData()) as Partial<RealPathSettings> | null;
 		this.settings = { ...DEFAULT_SETTINGS, ...saved };
+	}
+
+	/** The buttons are made once per bar, so new settings need new bars. */
+	private rebuild(): void {
+		this.removeBars();
+		this.update();
 	}
 
 	/** Brings every bar in line with the open files. Safe to call often: it changes only what differs. */
@@ -97,7 +99,7 @@ export default class RealPathPlugin extends Plugin {
 				bar = this.createBar(view.containerEl, () => view.file);
 				this.bars.set(view, bar);
 			}
-			if (header.nextElementSibling !== bar.el) header.after(bar.el);
+			this.place(bar.el, header);
 			bar.show(location, this.format(location));
 		});
 
@@ -105,6 +107,16 @@ export default class RealPathPlugin extends Plugin {
 			if (seen.has(view)) continue;
 			bar.remove();
 			this.bars.delete(view);
+		}
+	}
+
+	/** Moves the bar only when it is not there yet, so keyboard focus stays. */
+	private place(bar: HTMLElement, header: Element): void {
+		if (this.settings.position === 'header') {
+			const actions = header.querySelector(':scope > .view-actions');
+			if (bar.parentElement !== header) header.insertBefore(bar, actions);
+		} else if (header.nextElementSibling !== bar) {
+			header.after(bar);
 		}
 	}
 
@@ -119,7 +131,7 @@ export default class RealPathPlugin extends Plugin {
 	}
 
 	private createBar(parent: HTMLElement, getFile: () => TFile | null): PathBar {
-		return new PathBar(parent, REVEAL_LABEL, {
+		return new PathBar(parent, REVEAL_LABEL, this.settings.buttons === 'icons', {
 			copy: (win) => {
 				const file = getFile();
 				if (file) void this.copy(file, win);
@@ -152,7 +164,7 @@ export default class RealPathPlugin extends Plugin {
 	}
 
 	private format(location: RealLocation): string {
-		return this.settings.shortenHome ? shorten(location.path, homedir()) : location.path;
+		return formatPath(location, this.settings.format, homedir());
 	}
 
 	private locate(file: TFile): RealLocation | null {

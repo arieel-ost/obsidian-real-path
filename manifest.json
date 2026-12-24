@@ -1,7 +1,7 @@
 {
 	"id": "real-path",
 	"name": "Real path",
-	"version": "1.1.0",
+	"version": "1.2.0",
 	"minAppVersion": "1.15.0",
 	"description": "Show where the open file really is on your computer, even when the vault only holds a symbolic link to it. Copy the path or show the file in your file manager.",
 	"author": "Artware Studio",
